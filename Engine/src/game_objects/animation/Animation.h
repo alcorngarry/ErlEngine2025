@@ -3,40 +3,20 @@
 #include<map>
 #include"Bone.h"
 #include"BoneInfo.h"
-#include"game_objects/Model.h"
 
-struct AssimpNodeData
-{
-	glm::mat4 transformation;
-	std::string name;
-	std::vector<AssimpNodeData> children;
-};
+class Model;
 
 class Animation
 {
 	public:
 		Animation() = default;
-		Animation(char* animationPath, Model* model);
+		Animation(Model* model);
+		void add_frame(std::vector<glm::vec3> translation, std::vector<glm::quat> rotation, std::vector<glm::vec3> scale);
 		~Animation();
-
-		Bone* find_bone(const std::string& name);
-
-		double get_ticks_per_second() const;
-		double get_duration() const;
-		const AssimpNodeData& get_root_node();
-		const std::map<std::string, BoneInfo>& get_bone_id_map();
-		glm::mat4 get_global_inverse() const;
-
+		std::vector<Bone*> m_bones;
+		Model* m_model;
 	private:
-		double m_Duration;
-		int m_TicksPerSecond;
-		std::vector<Bone> m_Bones;
-		AssimpNodeData m_RootNode;
-		std::map<std::string, BoneInfo> m_BoneInfoMap;
-		glm::mat4 m_GlobalInverse;
-
-		void read_missing_bones(const aiAnimation* animation, Model& model);
-		void read_heirarchy_data(AssimpNodeData& dest, const aiNode* src);
+		
 };
 
 #endif // !ANIMATION_H

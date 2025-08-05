@@ -1,6 +1,6 @@
 #include"Player.h"
 
-Player::Player(uint8_t id, Model* model, Camera* cam, glm::vec3 pos) : GameObject(99, model, pos, glm::vec3(5.0f), glm::vec3(0.0f), true)
+Player::Player(uint8_t id, Model* model, Camera* cam, glm::vec3 pos) : GameObject(99, model, pos, glm::vec3(20.0f), glm::vec3(0.0f), true)
 { 
 	playerId = id;
 	Position = pos;
@@ -12,6 +12,8 @@ void Player::update(float deltaTime)
 {
 	Position += Velocity * deltaTime;
 	set_model_matrix(Position, Rotation, Size);
+	GameModel->m_animator->update_animation(deltaTime);
+	//boneTransforms = &GameModel->m_animator->m_FinalBoneMatrices;
 }
 
 void Player::update_movement(float deltaTime)

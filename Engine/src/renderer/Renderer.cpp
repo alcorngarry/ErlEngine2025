@@ -1,6 +1,6 @@
 #include"Renderer.h"
 
-std::vector<SkinnedGameObject*> m_skinned_entities;
+std::vector<GameObject*> m_skinned_entities;
 std::map<uint16_t, GameObject*> m_entities, m_lights;
 std::vector<ErlPhysics::Ray*> m_rays;
 
@@ -62,7 +62,7 @@ void Renderer::add_light_render_object(GameObject* gameObject)
 	m_lights[gameObject->instanceId] = gameObject;
 }
 
-void Renderer::add_skinned_render_object(SkinnedGameObject* skinnedGameObject)
+void Renderer::add_skinned_render_object(GameObject* skinnedGameObject)
 {
 	m_skinned_entities.push_back(skinnedGameObject);
 }
@@ -79,7 +79,7 @@ void Renderer::render(Camera* camera)
 	cubemapShaderProgram->setMat4("view", glm::mat4(glm::mat3(view)));
 	cubemapShaderProgram->setMat4("projection", projection);
 	m_skybox->draw();
-	
+
 	skinnedShaderProgram->use();
 	if (!m_lights.empty())
 	{
@@ -92,10 +92,10 @@ void Renderer::render(Camera* camera)
 	}
 	skinnedShaderProgram->setVec3("lightColor", glm::vec3(1.0f));
 	skinnedShaderProgram->setInt("skybox", 1);
-	
-	for (SkinnedGameObject* skinned_entity : m_skinned_entities)
+
+	for (GameObject* skinned_entity : m_skinned_entities)
 	{
-		Renderer::draw_skinned(skinned_entity->GameModel, skinned_entity->ModelMatrix, skinned_entity->transforms);
+		Renderer::draw_skinned(skinned_entity->GameModel, skinned_entity->ModelMatrix, skinned_entity->boneTransforms);
 	}
 
 	shaderProgram->use();
@@ -118,11 +118,12 @@ void Renderer::render(Camera* camera)
 
 	//render_grass(glm::vec3(0.0f), camera);
 	draw_rays();
+	draw_bones();
 
 	lightShaderProgram->use();
 	for (const auto& light : m_lights)
 	{
-		lightShaderProgram->setVec3("lightColor", glm::vec3(1.0f));
+		lightShaderProgram->setVec3("lightColor", glm::vec3(.1f));
 		Renderer::draw_static(lightShaderProgram, light.second->GameModel, light.second->ModelMatrix);
 	}
 
@@ -140,6 +141,18 @@ void Renderer::render(Camera* camera)
 			aabbShaderProgram->setVec3("color", glm::vec3(0.0f, 0.0f, 1.0f));
 		}
 		draw_aabb(m_entity.second->GameModel->getMinAABB(), m_entity.second->GameModel->getMaxAABB(), m_entity.second->AABBMatrix);
+	}
+
+	for (const auto& m_entity : m_skinned_entities)
+	{
+		if (ids.find(m_entity->instanceId) != ids.end())
+		{
+			aabbShaderProgram->setVec3("color", glm::vec3(0.0f, 1.0f, 0.0f));
+		}
+		else {
+			aabbShaderProgram->setVec3("color", glm::vec3(0.0f, 0.0f, 1.0f));
+		}
+		draw_aabb(m_entity->GameModel->getMinAABB(), m_entity->GameModel->getMaxAABB(), m_entity->AABBMatrix);
 	}
 }
 
@@ -187,14 +200,8 @@ void Renderer::draw_skinned(Model* model, glm::mat4 modelMatrix, std::vector<glm
 {
 	skinnedShaderProgram->setMat4("view", view);
 	skinnedShaderProgram->setMat4("projection", projection);
-
-	for (int i = 0; i < transform->size(); ++i)
-	{
-		skinnedShaderProgram->setMat4("finalBonesMatrices[" + std::to_string(i) + "]", transform->at(i));
-	}
-
-	skinnedShaderProgram->setMat4("model", modelMatrix);
-	model->draw(*skinnedShaderProgram);
+	//skinnedShaderProgram->setMat4("model", modelMatrix);
+	model->draw(*skinnedShaderProgram, modelMatrix);
 }
 
 void Renderer::draw_static(Shader* shader, Model* model, glm::mat4 modelMatrix)
@@ -252,6 +259,57 @@ void Renderer::draw_aabb(const glm::vec3& minAABB, const glm::vec3& maxAABB, con
 	glDeleteVertexArrays(1, &VAO);
 	glDeleteBuffers(1, &VBO);
 	glDeleteBuffers(1, &EBO);
+}
+
+void Renderer::draw_bones()
+{
+	lineShaderProgram->use();
+	lineShaderProgram->setMat4("view", view);
+	lineShaderProgram->setMat4("projection", projection);
+	
+	glDisable(GL_DEPTH_TEST);
+
+	std::vector<glm::vec3> colors;
+	colors.push_back(glm::vec3(1.0f, 0.0f, 0.0f));
+	colors.push_back(glm::vec3(1.0f, 1.0f, 0.0f));
+	colors.push_back(glm::vec3(1.0f, 1.0f, 0.0f));
+	colors.push_back(glm::vec3(0.0f, 1.0f, 1.0f));
+	colors.push_back(glm::vec3(0.0f, 0.0f, 1.0f));
+	colors.push_back(glm::vec3(1.0f, 0.0f, 1.0f));
+	int i = 0;
+
+	for (const auto& m_entity : m_skinned_entities)
+	{
+		std::vector<glm::vec3> lines;
+		lineShaderProgram->setVec3("color", colors.at(i));
+
+		//for (int i = 0; i < m_entity->GameModel->m_animator->m_FinalBoneMatrices.size(); ++i) {
+		//	glm::mat4 worldMat = m_entity->GameModel->m_animator->m_BoneInfoMap[std::to_string(i)].offset;
+		//	glm::vec3 wierd = worldMat[3];
+		//	glm::vec3 position = glm::vec3(m_entity->ModelMatrix * worldMat[3]);
+		//	lines.push_back(position);
+		//	lines.push_back(position + glm::vec3(0.0f, 10.0f, 10.0f));
+		//}
+
+		GLuint vao, vbo;
+		glGenVertexArrays(1, &vao);
+		glGenBuffers(1, &vbo);
+		glBindVertexArray(vao);
+		glBindBuffer(GL_ARRAY_BUFFER, vbo);
+		glBufferData(GL_ARRAY_BUFFER, lines.size() * sizeof(glm::vec3), lines.data(), GL_DYNAMIC_DRAW);
+
+		glEnableVertexAttribArray(0);
+		glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(glm::vec3), (void*)0);
+
+		glBindVertexArray(vao);
+		glDrawArrays(GL_LINES, 0, lines.size());
+
+		glDeleteBuffers(1, &vbo);
+		glDeleteVertexArrays(1, &vao);
+		i++;
+	}
+
+	glEnable(GL_DEPTH_TEST);
 }
 
 void Renderer::draw_rays()

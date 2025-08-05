@@ -76,8 +76,9 @@ unsigned int AssetManager::get_grass()
 
 void AssetManager::load()
 {
-	assetMap[0] = new Model((char*)"C:/Dev/assets/knight/knight_skinned_0/knight_impl1.dae");
-	assetMap[1] = new Model((char*)"C:/Dev/assets/cube/cube.glb");
+	//assetMap[0] = new Model((char*)"C:/Dev/assets/coop_platformer_full_asset_location/character/spaceman.glb");
+	assetMap[0] = new Model((char*)"C:/Dev/assets/coop_platformer_full_asset_location/character/export.erlo");
+	//assetMap[1] = new Model((char*)"C:/Dev/assets/cube/cube.glb");
 	assetMap[2] = new Model((char*)"C:/Dev/assets/coop_platformer_full_asset_location/plane.obj");
 	assetMap[3] = new Model((char*)"C:/Dev/assets/die.obj");
 	assetMap[4] = new Model((char*)"C:/Dev/assets/party_game/stone_portal/stone_platform.obj");

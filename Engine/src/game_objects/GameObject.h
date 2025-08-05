@@ -11,8 +11,10 @@ class GameObject {
 		// the id is the id of the object
 		std::map<uint16_t, std::function<void(GameObject*, float)>> onCollisionActions;
 		std::map<uint16_t, std::function<void(GameObject*, float)>> onRayCollisionActions;
+		std::vector<glm::mat4>* boneTransforms;
 
 		Model* GameModel;
+
 		glm::vec3 Position, Size, Rotation, Velocity, Acceleration;
 		glm::mat4 ModelMatrix;
 		glm::mat4 AABBMatrix;

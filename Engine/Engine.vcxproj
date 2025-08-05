@@ -34,7 +34,6 @@
     <ClInclude Include="src\common\Camera.h" />
     <ClInclude Include="src\game_objects\NPC.h" />
     <ClInclude Include="src\game_objects\Player.h" />
-    <ClInclude Include="src\game_objects\SkinnedGameObject.h" />
     <ClInclude Include="src\input\Command.h" />
     <ClInclude Include="src\Engine.h" />
     <ClInclude Include="src\game_objects\GameObject.h" />
@@ -69,7 +68,6 @@
     <ClCompile Include="src\game_objects\GameObject.cpp" />
     <ClCompile Include="src\game_objects\NPC.cpp" />
     <ClCompile Include="src\game_objects\Player.cpp" />
-    <ClCompile Include="src\game_objects\SkinnedGameObject.cpp" />
     <ClCompile Include="src\input\InputManager.cpp" />
     <ClCompile Include="src\common\Map.cpp" />
     <ClCompile Include="src\game_objects\Mesh.cpp" />

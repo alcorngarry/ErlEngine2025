@@ -37,7 +37,6 @@ class Map
 		RenderState renderState;
 		std::map<uint16_t, GameObject*> entities, lights;
 		std::map<uint16_t, NPC*> npcs;
-		std::vector<SkinnedGameObject*> skinned_entities;
 		std::vector<Player*> players;
 		std::vector<Camera*> cameras;
 		std::map<uint16_t, glm::vec3> playerStarts;
@@ -60,6 +59,7 @@ class Map
 		std::ofstream writeMap;
 		std::ifstream readMap;
 		std::string fileName;
+		std::map<std::string, std::function<void(Map*, float)>> mapScripts;
 		int textId, textId2, textId3, textId4;
 
 		void read_player();
@@ -84,8 +84,10 @@ struct Scripts
 	static void rotate(GameObject* gameObject, float deltaTime);
 	static void hide(GameObject* gameObject, float deltaTime);
 	static void show(GameObject* gameObject, float deltaTime);
-	static void addPoint(GameObject* player, float deltaTime);
+	static void add_point(GameObject* player, float deltaTime);
+	static void open_door(Map* player, float deltaTime);
 	static std::function<void(GameObject*, float)> get_script(std::string scriptName);
+	static std::function<void(Map*, float)> get_map_script(std::string scriptName);
 };
 
 #endif // !MAP_H

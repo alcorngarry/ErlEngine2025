@@ -21,5 +21,4 @@ models: [{assetId: 12, position: -80,152,432, scale: 9.99998,10,9.99998, rotatio
 {assetId: 11, position: 252,52,245, scale: 40,4,56, rotation: 0,-0,0, isRendered: 1, scripts: []},
 {assetId: 11, position: 143,77,245, scale: 40,4,56, rotation: 0,-0,0, isRendered: 1, scripts: []}]
 lights: [{assetId: 11, position: 100,400,700, scale: 30,30,30, rotation: 0,0,0, isRendered: 1, scripts: []}]
-player: [{position: 145,232,699},
-{position: 112,-31,905}]
+player: [{position: 145,232,699}]

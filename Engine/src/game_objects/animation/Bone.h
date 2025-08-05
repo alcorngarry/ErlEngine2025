@@ -26,10 +26,17 @@ struct KeyScale
 	float timeStamp;
 };
 
+struct Frame {
+	glm::vec3 translation;
+	glm::quat rotation;
+	glm::vec3 scale;
+};
+
 class Bone
 {
 public:
-	Bone(const std::string& name, int ID, const aiNodeAnim* channel);
+	Bone(const std::string& name, int id);
+	void add_animation_frame(Frame* frame);
 	void update(float animationTime);
 	glm::mat4 get_local_transform() const;
 	std::string get_bone_name() const;
@@ -42,6 +49,8 @@ private:
 	std::vector<KeyPosition> m_Positions;
 	std::vector<KeyRotation> m_Rotations;
 	std::vector<KeyScale> m_Scales;
+
+	std::vector<Frame*> frames;
 	int m_NumPositions;
 	int m_NumRotations;
 	int m_NumScalings;

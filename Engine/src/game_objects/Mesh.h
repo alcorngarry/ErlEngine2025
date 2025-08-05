@@ -12,8 +12,6 @@ struct Vertex {
     glm::vec3 Position;
     glm::vec3 Normal;
     glm::vec2 texCoords;
-    int m_BoneIDs[MAX_BONE_INFLUENCE];
-    float m_Weights[MAX_BONE_INFLUENCE];
 };
 
 struct Texture {
@@ -26,9 +24,11 @@ class Mesh
 {
     public:
         Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures);
+        Mesh(std::vector<Vertex> vertices, std::vector<unsigned int> indices, std::vector<Texture> textures, int boneId);
         void draw(Shader& shader);
-    private:
         std::vector<Vertex> vertices;
+        int boneId;
+    private:
         std::vector<unsigned int> indices;
         std::vector<Texture> textures;
         unsigned int VAO;

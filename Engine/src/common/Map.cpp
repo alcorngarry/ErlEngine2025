@@ -196,7 +196,7 @@ void Map::read_player()
 	{
 		Player* player = read_player_asset();
 		players.push_back(player);
-		Renderer::add_render_object(player);
+		Renderer::add_skinned_render_object(player);
 		ErlPhysics::add_player_physics_object(player);
 	}
 	getline(readMap, line, '\n');
@@ -326,17 +326,18 @@ void Map::load_skybox()
 
 void Map::draw(float deltaTime)
 {
+	//the child class is doing this at the moment
 	//render second screen
 	//for (Camera* camera : cameras)
 	//{
 		
 		// x, y, width, height
 		//glViewport(camera->m_windowHeight / cameras.size(), 0, camera->m_windowWidth / cameras.size(), camera->m_windowHeight);
-		glViewport(0, 0, cameras[0]->get_window_width(), cameras[0]->get_window_height());
+		/*glViewport(0, 0, cameras[0]->get_window_width(), cameras[0]->get_window_height());
 		Renderer::render(cameras[0]);
 
 		glViewport(cameras[1]->get_window_height() / 2, 0, cameras[1]->get_window_width() / 2, cameras[1]->get_window_height());
-		Renderer::render(cameras[1]);
+		Renderer::render(cameras[1]);*/
 	//}
 }
 
@@ -427,9 +428,18 @@ void Scripts::show(GameObject* gameObject, float deltaTime)
 	Renderer::add_render_object(gameObject);
 }
 
-void Scripts::addPoint(GameObject* object, float deltaTime)
+void Scripts::add_point(GameObject* object, float deltaTime)
 {
 	std::cout << "REACHED" << std::endl;
+}
+
+void Scripts::open_door(Map* map, float deltaTime)
+{
+	if (glm::distance(map->players[0]->Position, map->entities[15]->Position) < 10.0f)
+	{
+		map->entities[15]->Position += 10.0f;
+		std::cout << "CLOSE" << std::endl;
+	}
 }
 
 std::function<void(GameObject*, float)> Scripts::get_script(std::string scriptName)

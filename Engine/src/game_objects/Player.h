@@ -39,6 +39,7 @@ class Player : public GameObject {
 		void update_movement(float deltaTime);
 	private:
 		PlayerControls m_controls;
+
 		void set_controls(PlayerControls controls);
 		void accelerate(float deltaTime);
 		void air_accelerate(float deltaTime);

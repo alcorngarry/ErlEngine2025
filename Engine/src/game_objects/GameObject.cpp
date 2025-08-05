@@ -16,6 +16,7 @@ void GameObject::update(float deltaTime)
 	{
 		action.second(this, deltaTime);
 	}
+	set_model_matrix(Position, Rotation, Size);
 }
 
 void GameObject::on_collision(GameObject* object, float deltaTime)

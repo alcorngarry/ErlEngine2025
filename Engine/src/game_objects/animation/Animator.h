@@ -1,21 +1,21 @@
 #ifndef ANIMATOR_H
 #define ANIMATOR_H
 #include"Animation.h"
+#include <iostream>
 
 class Animator
 {
 	public:
-		Animator(Animation* animation);
-		Animator();
+		Animator(std::vector<BoneInfo*> bones);
+		void add_animation(std::string animationName, Animation* animation);
 		void update_animation(float dt);
-		void play_animation(Animation* pAnimation);
-		void calculate_bone_transform(const AssimpNodeData* node, const glm::mat4& parentTransform);
-		std::vector<glm::mat4>* get_final_bone_matrices();
-		void reset_animation();
-	private:
+		void calculate_bone_transform(float currentTime, BoneInfo* boneInfo, const glm::mat4& parentTransform);
+		void set_animation(std::string animationName);
 		std::vector<glm::mat4> m_FinalBoneMatrices;
-		Animation* m_CurrentAnimation { nullptr };
-		float m_CurrentTime{ 0.0f };
+		std::vector<BoneInfo*> m_BoneInfo;
+	private:
+		std::map<std::string, Animation*> m_animations;
+		std::string m_currentAnimation;
 };
 
 #endif // !ANIMATOR_H

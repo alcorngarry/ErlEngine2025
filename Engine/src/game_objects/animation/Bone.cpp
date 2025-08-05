@@ -1,11 +1,15 @@
 #include"Bone.h"
+#include <game_objects/animation/Animation.h>
 
-Bone::Bone(const std::string& name, int ID, const aiNodeAnim* channel) :
+int frameNum = 0;
+float m_currentTime = 0.0f;
+
+Bone::Bone(const std::string& name, int id) :
 	m_Name(name),
-	m_ID(ID),
+	m_ID(id),
 	m_LocalTransform(1.0f)
 {
-	m_NumPositions = channel->mNumPositionKeys;
+	/*m_NumPositions = channel->mNumPositionKeys;
 
 	for (int positionIndex = 0; positionIndex < m_NumPositions; ++positionIndex)
 	{
@@ -37,14 +41,37 @@ Bone::Bone(const std::string& name, int ID, const aiNodeAnim* channel) :
 		data.scale = glm::vec3(scale.x, scale.y, scale.z);
 		data.timeStamp = timeStamp;
 		m_Scales.push_back(data);
-	}
+	}*/
+}
+
+void Bone::add_animation_frame(Frame* frame)
+{
+	frames.push_back(frame);
 }
 
 void Bone::update(float animationTime)
 {
-	glm::mat4 translation = interpolation_position(animationTime);
+	/*glm::mat4 translation = interpolation_position(animationTime);
 	glm::mat4 rotation = interpolation_rotation(animationTime);
 	glm::mat4 scale = interpolation_scaling(animationTime);
+	m_LocalTransform = translation * rotation * scale;*/
+
+	m_currentTime += animationTime;
+
+	if (m_currentTime >= 1.0f / 12.0f)
+	{
+		m_currentTime = 0.0f;
+		frameNum++;
+		if (frameNum >= frames.size() - 1) frameNum = 0;
+	}
+
+
+	Frame* frame = frames[frameNum];
+	glm::mat4 transform = glm::mat4(1.0f);
+	glm::mat4 scale = glm::scale(transform, frame->scale);
+	glm::mat4 rotation = glm::mat4_cast(frame->rotation);
+	glm::mat4 translation = glm::translate(transform, frame->translation);
+	
 	m_LocalTransform = translation * rotation * scale;
 }
 

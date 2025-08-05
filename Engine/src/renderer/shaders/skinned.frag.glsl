@@ -16,19 +16,26 @@ uniform vec3 viewPos;
 void main()
 {
     float ambientStrength = 0.1;
-    float specularStrength = 0.1;
     vec3 ambient = ambientStrength * lightColor;
 
-    vec3 viewDir = normalize(viewPos - FragPos);
     vec3 norm = normalize(Normal);
     vec3 lightDir = normalize(lightPos - FragPos);
-    float diff = max(dot(norm, lightDir), 0.0);
-    vec3 diffuse = diff * lightColor;
+    vec3 viewDir = normalize(viewPos - FragPos);
     vec3 reflectDir = reflect(-lightDir, norm);
 
-    float spec = pow(max(dot(viewDir, reflectDir), specularStrength), 256);
+    float diff = max(dot(norm, lightDir), 0.0);
+    vec3 diffuse = diff * lightColor;
 
-    vec4 result = vec4(ambient + diffuse + spec, 1.0) * texture(texture_diffuse1, texCoord) * vec4(texture(skybox, reflectDir).rgb, 1.0);
+    float specularStrength = 0.2;
+    float shininess = 64.0;
+    float spec = pow(max(dot(viewDir, reflectDir), 0.0), shininess);
+    vec3 specular = specularStrength * spec * lightColor;
 
-    FragColor = result;
+    vec4 texColor = texture(texture_diffuse1, texCoord);
+    vec3 reflection = texture(skybox, reflectDir).rgb;
+
+    vec3 finalColor = (ambient + diffuse + specular) * texColor.rgb;
+    finalColor = mix(finalColor, reflection, 0.05);
+
+    FragColor = vec4(finalColor, texColor.a);
 }

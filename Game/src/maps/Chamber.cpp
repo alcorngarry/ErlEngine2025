@@ -4,6 +4,7 @@ float radius = 0.0f;
 
 Chamber::Chamber(std::string mapName) : Map(mapName)
 {
+	mapScripts["test"] = Scripts::open_door;
 }
 
 void Chamber::update(float deltaTime)
@@ -28,23 +29,37 @@ void Chamber::update(float deltaTime)
 		pair.second->floorHeight = ErlPhysics::check_floor_collision(pair.second);
 		pair.second->update(deltaTime);
 	}
+
+	for (const auto& script : mapScripts)
+	{
+		script.second(this, deltaTime);
+	}
 }
 
 void Chamber::draw(float deltaTime)
 {
-	int i = 0;
-	for (Player* player: players)
+	if (state == DEBUG)
 	{
-		if (i == 0)
-		{ 
-			glViewport(0, 0, cameras[0]->get_window_width() / 2, cameras[0]->get_window_height());
-		}
-		else {
-			glViewport(cameras[1]->get_window_width() / 2, 0, cameras[1]->get_window_width() / 2, cameras[1]->get_window_height());
-		}
-
-		if (state != DEBUG)
+		glViewport(0, 0, cameras[0]->get_window_width(), cameras[0]->get_window_height());
+		Renderer::render(players[0]->camera);
+	}
+	else {
+		int i = 0;
+		
+		for (Player* player: players)
 		{
+			if (players.size() == 1)
+			{
+				glViewport(0, 0, cameras[0]->get_window_width(), cameras[0]->get_window_height());
+			} else {
+				if (i == 0)
+				{
+					glViewport(0, 0, cameras[0]->get_window_width() / 2, cameras[0]->get_window_height());
+				}
+				else {
+					glViewport(cameras[1]->get_window_width() / 2, 0, cameras[1]->get_window_width() / 2, cameras[1]->get_window_height());
+				}
+			}
 			
 			if (radius != players[0]->camera->followRadius)
 			{
@@ -64,11 +79,11 @@ void Chamber::draw(float deltaTime)
 
 			UIManager::get_text_element(textId3)->text = "Health: " + std::to_string(player->health);
 			UIManager::get_text_element(textId4)->text = "FPS: " + std::to_string(1.0f / deltaTime);
-		}
 
-		Renderer::render(player->camera);
-		UIManager::draw();
-		i++;
+			Renderer::render(player->camera);
+			UIManager::draw();
+			i++;
+		}
 	}
 }
 

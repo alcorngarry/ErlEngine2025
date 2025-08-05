@@ -16,7 +16,7 @@ void ErlMath::print_vector3(glm::vec3 vec)
 
 std::string ErlMath::vec3_to_string(glm::vec3 vec)
 {
-	return std::to_string(static_cast<int>(vec.x)) + ", " +
-		std::to_string(static_cast<int>(vec.y)) + ", " +
-		std::to_string(static_cast<int>(vec.z));
+	return std::to_string(static_cast<float>(vec.x)) + ", " +
+		std::to_string(static_cast<float>(vec.y)) + ", " +
+		std::to_string(static_cast<float>(vec.z));
 }
